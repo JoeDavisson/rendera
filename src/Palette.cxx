@@ -247,7 +247,7 @@ void Palette::fillTable()
   // recalculate zone around exact matches more accurately
   for (int i = 0; i < max; i++)
   {
-    const int c = data[i] & 0xffffff;
+    const int c = data[i];
 
     const int r = getr(c);
     const int g = getg(c);
