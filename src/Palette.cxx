@@ -43,22 +43,6 @@ namespace
   }
 }
 
-struct ScopedTimer
-{
-  const char *label;
-  std::chrono::steady_clock::time_point start;
-
-  ScopedTimer(const char *name)
-    : label(name), start(std::chrono::steady_clock::now()) {}
-
-  ~ScopedTimer()
-  {
-    const auto end = std::chrono::steady_clock::now();
-    const double ms = std::chrono::duration<double, std::milli>(end - start).count();
-    std::printf("[timer] %s: %.3f ms\n", label, ms);
-  }
-};
-
 Palette::Palette()
 {
   // palette color data
@@ -205,25 +189,16 @@ void Palette::swapColor(int c1, int c2)
 // generate palette lookup table
 void Palette::fillTable()
 {
-  //
-  ScopedTimer timer("Palette::fillTable");
-
   KDtree::node_type test_node;
   KDtree::node_type *root = nullptr;
   KDtree::node_type *found = nullptr;
   std::vector<KDtree::node_type> colors(max);
-  int best_dist;
+  int best_dist = 0;;
 
   // allocate memory on the first call
   if (table == nullptr)
   {
     table = new unsigned char[16777216];
-  }
-
-  // clear with "garbage" to avoid false matches from leftover data
-  for (int i = 0; i < 16777216; i++)
-  {
-    table[i] = i & 255;
   }
 
   // build tree containing palette colors
@@ -239,10 +214,8 @@ void Palette::fillTable()
 
   root = KDtree::build(&colors[0], max, 0);
 
-  // initialization pass, set block corners to exact matches
-  const int max_step = 8;
-  int step = max_step;
-  int s1 = step - 1;
+  // coarse fill
+  int step = 4;
 
   for (int b = 0; b <= 256 - step; b += step)
   {
@@ -250,242 +223,65 @@ void Palette::fillTable()
     {
       for (int r = 0; r <= 256 - step; r += step)
       {
-        for (int corner = 0; corner < 8; corner++)
+        test_node.x[0] = r + step / 2;
+        test_node.x[1] = g + step / 2;
+        test_node.x[2] = b + step / 2;
+
+        found = nullptr;
+        KDtree::nearest(root, &test_node, &found, &best_dist, 0);
+
+        for (int k = 0; k < step; k++)
         {
-          const int rc = corner & 1 ? s1 : 0;
-          const int gc = corner & 2 ? s1 : 0;
-          const int bc = corner & 4 ? s1 : 0;
-
-          test_node.x[0] = r + rc;
-          test_node.x[1] = g + gc;
-          test_node.x[2] = b + bc;
-
-          found = nullptr;
-          KDtree::nearest(root, &test_node, &found, &best_dist, 0);
-
-          table[makeRgb24(r + rc, g + gc, b + bc)] = found->index;
-        }
-      }
-    }
-  }
-
-  for (int tile_b = 0; tile_b < 256; tile_b += max_step)
-  {
-    for (int tile_g = 0; tile_g < 256; tile_g += max_step)
-    {
-      for (int tile_r = 0; tile_r < 256; tile_r += max_step)
-      {
-        bool skip = false;
-
-        for (step = max_step; step >= 2; step /= 2)
-        {
-          s1 = step - 1;
-
-          for (int b = tile_b; b < tile_b + max_step; b += step)
+          for (int j = 0; j < step; j++)
           {
-            for (int g = tile_g; g < tile_g + max_step; g += step)
+            for (int i = 0; i < step; i++)
             {
-              for (int r = tile_r; r < tile_r + max_step; r += step)
-              {
-                bool fill = true;
-                const int last_c = table[makeRgb24(r, g, b)];
-
-                for (int corner = 1; corner < 8; corner++)
-                {
-                  const int rc = corner & 1 ? s1 : 0;
-                  const int gc = corner & 2 ? s1 : 0;
-                  const int bc = corner & 4 ? s1 : 0;
-
-                  const int current_c = table[makeRgb24(r + rc, g + gc, b + bc)];
-
-                  if (current_c != last_c)
-                  {
-                    fill = false;
-                    break;
-                  }
-                }
-
-                if (fill == true)
-                {
-                  for (int k = 0; k < step; k++)
-                  {
-                    for (int j = 0; j < step; j++)
-                    {
-                      for (int i = 0; i < step; i++)
-                      {
-                        table[makeRgb24(r + i, g + j, b + k)] = last_c;
-                      }
-                    }
-                  }
-
-                  if (step == max_step) { skip = true; }
-                }
-                  else
-                {
-                  test_node.x[0] = r + step / 2;
-                  test_node.x[1] = g + step / 2;
-                  test_node.x[2] = b + step / 2;
-
-                  found = nullptr;
-
-                  KDtree::nearest(root, &test_node, &found, &best_dist, 0);
-
-                  for (int corner = 0; corner < 8; corner++)
-                  {
-                    const int rc = corner & 1 ? s1 : 0;
-                    const int gc = corner & 2 ? s1 : 0;
-                    const int bc = corner & 4 ? s1 : 0;
-
-                    table[makeRgb24(r + rc, g + gc, b + bc)] = found->index;
-                  }
-                }
-
-                if (skip == true) { break; }
-              }
-
-              if (skip == true) { break; }
+              table[makeRgb24(r + i, g + j, b + k)] = found->index;
             }
-
-            if (skip == true) { break; }
           }
         }
       }
     }
   }
-}
-/*
-void Palette::fillTable()
-{
-  //
-  ScopedTimer timer("Palette::fillTable");
 
-  KDtree::node_type test_node;
-  KDtree::node_type *root = nullptr;
-  KDtree::node_type *found = nullptr;
-  std::vector<KDtree::node_type> colors(max);
-  int best_dist;
-
-  // allocate memory on the first call
-  if (table == nullptr)
-  {
-    table = new unsigned char[16777216];
-  }
-
-  // clear with "garbage" to avoid false matches from leftover data
-  for (int i = 0; i < 16777216; i++)
-  {
-    table[i] = i & 255;
-  }
-
-  // build tree containing palette colors
+  // recalculate zone around exact matches more accurately
   for (int i = 0; i < max; i++)
   {
-    const int c = data[i];
+    const int c = data[i] & 0xffffff;
 
-    colors[i].x[0] = getr(c);
-    colors[i].x[1] = getg(c);
-    colors[i].x[2] = getb(c);
-    colors[i].index = i;
-  }
+    const int r = getr(c);
+    const int g = getg(c);
+    const int b = getb(c);
 
-  root = KDtree::build(&colors[0], max, 0);
+    int range = 512 / max;
 
-  // initialization pass, set block corners to exact matches
-  int step = 8;
-  int s1 = step - 1;
+    const int r_min = std::max(0, r - range);
+    const int g_min = std::max(0, g - range);
+    const int b_min = std::max(0, b - range);
 
-  for (int b = 0; b <= 256 - step; b += step)
-  {
-    for (int g = 0; g <= 256 - step; g += step)
+    const int r_max = std::min(255, r + range);
+    const int g_max = std::min(255, g + range);
+    const int b_max = std::min(255, b + range);
+
+    for (int b = b_min; b <= b_max; b++)
     {
-      for (int r = 0; r <= 256 - step; r += step)
+      for (int g = g_min; g <= g_max; g++)
       {
-        for (int corner = 0; corner < 8; corner++)
+        for (int r = r_min; r <= r_max; r++)
         {
-          const int rc = corner & 1 ? s1 : 0;
-          const int gc = corner & 2 ? s1 : 0;
-          const int bc = corner & 4 ? s1 : 0;
-
-          test_node.x[0] = r + rc;
-          test_node.x[1] = g + gc;
-          test_node.x[2] = b + bc;
+          test_node.x[0] = r;
+          test_node.x[1] = g;
+          test_node.x[2] = b;
 
           found = nullptr;
           KDtree::nearest(root, &test_node, &found, &best_dist, 0);
 
-          table[makeRgb24(r + rc, g + gc, b + bc)] = found->index;
-        }
-      }
-    }
-  }
-
-  // fill blocks if all corners are identical, otherwise recalculate
-  // corners to represent the centroid
-  for (step = 8; step >= 2; step /= 2)
-  {
-    s1 = step - 1;
-
-    for (int b = 0; b <= 256 - step; b += step)
-    {
-      for (int g = 0; g <= 256 - step; g += step)
-      {
-        for (int r = 0; r <= 256 - step; r += step)
-        {
-          bool fill = true;
-          const int last_c = table[makeRgb24(r, g, b)];
- 
-          for (int corner = 1; corner < 8; corner++)
-          {
-            const int rc = corner & 1 ? s1 : 0;
-            const int gc = corner & 2 ? s1 : 0;
-            const int bc = corner & 4 ? s1 : 0;
-
-            const int current_c = table[makeRgb24(r + rc, g + gc, b + bc)];
-
-            if (current_c != last_c)
-            {
-              fill = false;
-              break;
-            }
-          }
-
-          if (fill == true)
-          {
-            for (int k = 0; k < step; k++)
-            {
-              for (int j = 0; j < step; j++)
-              {
-                for (int i = 0; i < step; i++)
-                {
-                  table[makeRgb24(r + i, g + j, b + k)] = last_c;
-                }
-              }
-            }
-          }
-            else
-          {
-            test_node.x[0] = r + step / 2;
-            test_node.x[1] = g + step / 2;
-            test_node.x[2] = b + step / 2;
-
-            found = nullptr;
-            KDtree::nearest(root, &test_node, &found, &best_dist, 0);
-
-            for (int corner = 0; corner < 8; corner++)
-            {
-              const int rc = corner & 1 ? s1 : 0;
-              const int gc = corner & 2 ? s1 : 0;
-              const int bc = corner & 4 ? s1 : 0;
-
-              table[makeRgb24(r + rc, g + gc, b + bc)] = found->index;
-            }
-          }
+          table[makeRgb24(r, g, b)] = found->index;
         }
       }
     }
   }
 }
-*/
 
 // return the nearest palette entry for an RGB color
 int Palette::lookup(const int c)
