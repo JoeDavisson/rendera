@@ -245,6 +245,8 @@ void Palette::fillTable()
   }
 
   // recalculate zone around exact matches more accurately
+  const int range = (int)(50.0 / std::cbrt(max));
+
   for (int i = 0; i < max; i++)
   {
     const int c = data[i];
@@ -252,8 +254,6 @@ void Palette::fillTable()
     const int r = getr(c);
     const int g = getg(c);
     const int b = getb(c);
-
-    int range = 512 / max;
 
     const int r_min = std::max(0, r - range);
     const int g_min = std::max(0, g - range);
