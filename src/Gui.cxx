@@ -216,6 +216,9 @@ public:
           case '1':
             view->zoomOne();
             return 1;
+          case '2':
+            view->zoomTwo();
+            return 1;
           case '+':
           case '=':
             if (ctrl == false)

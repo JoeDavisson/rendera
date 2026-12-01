@@ -53,7 +53,9 @@ public:
   void drawCloneCursor();
   void zoomIn(int, int);
   void zoomOut(int, int);
+  void zoomLevel(const int);
   void zoomOne();
+  void zoomTwo();
   void scroll(int, int);
   void clipOrigin();
   void saveCoords();

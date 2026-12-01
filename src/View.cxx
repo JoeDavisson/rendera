@@ -693,8 +693,21 @@ void View::zoomOut(int x, int y)
   saveCoords();
 }
 
+void View::zoomLevel(const int level)
+{
+  zoom = level;
+  ox = 0;
+  oy = 0;
+
+  Gui::top->zoomLevel();
+  Project::tool->redraw(this);
+  saveCoords();
+}
+
 void View::zoomOne()
 {
+  zoomLevel(1);
+/*
   zoom = 1;
   ox = 0;
   oy = 0;
@@ -702,6 +715,13 @@ void View::zoomOne()
   Gui::top->zoomLevel();
   Project::tool->redraw(this);
   saveCoords();
+*/
+
+}
+
+void View::zoomTwo()
+{
+  zoomLevel(2);
 }
 
 void View::scroll(int dir, int amount)
