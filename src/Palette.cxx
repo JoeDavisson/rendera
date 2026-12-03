@@ -244,8 +244,10 @@ void Palette::fillTable()
     }
   }
 
-  // recalculate zone around exact matches more accurately
-  const int range = (int)(50.0 / std::cbrt(max));
+  // calculate areas near exact matches more accurately
+  const double volume = 16777216.0 / max;
+  const double side = std::cbrt(volume);
+  const int radius = (side / 2) * .625;
 
   for (int i = 0; i < max; i++)
   {
@@ -255,13 +257,13 @@ void Palette::fillTable()
     const int g = getg(c);
     const int b = getb(c);
 
-    const int r_min = std::max(0, r - range);
-    const int g_min = std::max(0, g - range);
-    const int b_min = std::max(0, b - range);
+    const int r_min = std::max(0, r - radius);
+    const int g_min = std::max(0, g - radius);
+    const int b_min = std::max(0, b - radius);
 
-    const int r_max = std::min(255, r + range);
-    const int g_max = std::min(255, g + range);
-    const int b_max = std::min(255, b + range);
+    const int r_max = std::min(255, r + radius);
+    const int g_max = std::min(255, g + radius);
+    const int b_max = std::min(255, b + radius);
 
     for (int b = b_min; b <= b_max; b++)
     {
