@@ -39,15 +39,6 @@ Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301 USA
 
 namespace
 {
-  void cb_zoomIn(Fl_Widget *, void *data)
-  { ViewOptions *temp = (ViewOptions *)data; temp->zoomIn(); }
-
-  void cb_zoomOut(Fl_Widget *, void *data)
-  { ViewOptions *temp = (ViewOptions *)data; temp->zoomOut(); }
- 
-  void cb_zoomOne(Fl_Widget *, void *data) 
-  { ViewOptions *temp = (ViewOptions *)data; temp->zoomOne(); }
-
   void cb_gridEnable(Fl_Widget *, void *data)
   { ViewOptions *temp = (ViewOptions *)data; temp->gridEnable(); }
 
@@ -68,27 +59,6 @@ ViewOptions::ViewOptions(int x, int y, int w, int h, const char *l)
 : Group(x, y, w, h, l)                     
 {
   int pos = Gui::SPACING;
-
-  zoom_one = new Button(this, pos, 8, 40, 40,
-                        "Actual Size (1)", images_zoom_one_png, 0);
-  zoom_one->callback(cb_zoomOne, (void *)this);
-  zoom_one->colorize(Project::theme_foreground);
-
-  pos += 40 + Gui::SPACING;
-
-  zoom_in = new Button(this, pos, 8, 40, 40,
-                       "Zoom In (+)", images_zoom_in_png, 0);
-  zoom_in->callback(cb_zoomIn, (void *)this);
-  zoom_in->colorize(Project::theme_foreground);
-
-  pos += 40 + Gui::SPACING;
-
-  zoom_out = new Button(this, pos, 8, 40, 40,
-                        "Zoom Out (-)", images_zoom_out_png, 0);
-  zoom_out->callback(cb_zoomOut, (void *)this);
-  zoom_out->colorize(Project::theme_foreground);
-
-  pos += 40 + Gui::SPACING;
 
   zoom = new StaticText(this, pos, 8, 64, 40, "");
   zoom->labelsize(20);
@@ -142,9 +112,6 @@ ViewOptions::ViewOptions(int x, int y, int w, int h, const char *l)
   aspect->textsize(16);
   pos += 160 + Gui::SPACING;
 
-//  new Separator(this, pos, 0, Gui::TOP_HEIGHT, Separator::VERTICAL, "");
-//  pos += 4 + Gui::SPACING;
-
   resizable(0);
   end();
 }
@@ -153,30 +120,6 @@ ViewOptions::~ViewOptions()
 {
 }
 
-void ViewOptions::zoomIn()
-{ 
-  View *view = Gui::view;
-
-  view->zoomIn(view->w() / 2, view->h() / 2);
-  zoomLevel();
-}            
-                        
-void ViewOptions::zoomOut()
-{         
-  View *view = Gui::view;
-
-  view->zoomOut(view->w() / 2, view->h() / 2);
-  zoomLevel();
-} 
-              
-void ViewOptions::zoomOne()
-{ 
-  View *view = Gui::view;
-
-  view->zoomOne();
-  zoomLevel();
-}            
-                   
 void ViewOptions::zoomLevel()
 {             
   char s[256];

@@ -37,13 +37,7 @@ public:
   ViewOptions(int, int, int, int, const char *);
   ~ViewOptions();
 
-  void zoomIn();
-  void zoomOut();
-  void zoomOne();
   void zoomLevel();
-
-//  void gridEnable(ToggleButton *, void *);
-//  void gridSnap(ToggleButton *, void *);
   void gridEnable();
   void gridSnap();
   void gridX();
