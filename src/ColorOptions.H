@@ -22,11 +22,13 @@ Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301 USA
 #define COLOR_OPTIONS_H
 
 #include "Group.H"
+#include "Slider.H"
 
 class Group;
 class InputInt;
 class InputText;
 class Palette;
+class Slider;
 class Widget;
 class Wheel;
 class Fl_Choice;
@@ -41,7 +43,6 @@ public:
   void colorHexInput();
   void colorHexUpdate();
   void colorTrans();
-  void colorTransDraw(int);
   void colorTransInput();
   void colorUpdate(int);
   void colorBlend();
@@ -57,7 +58,7 @@ private:
   Wheel *wheel;
   InputText *hexcolor;
   InputInt *trans_input;
-  Widget *trans;
+  Slider *trans;
   Fl_Choice *blend;
   Widget *palette_swatches;
   InputInt *palette_input;

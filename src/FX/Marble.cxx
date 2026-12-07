@@ -23,6 +23,7 @@ Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301 USA
 #include "Gui.H"
 #include "Images.H"
 #include "Inline.H"
+#include "Slider.H"
 #include "View.H"
 #include "Wheel.H"
 
@@ -32,10 +33,10 @@ namespace
   {
     DialogWindow *dialog;
     Widget *preview;
-    Widget *marb;
-    Widget *turb;
-    Widget *blend;
-    Widget *threshold;
+    Slider *marb;
+    Slider *turb;
+    Slider *blend;
+    Slider *threshold;
     Fl_Choice *type;
     Fl_Choice *mode;
     Wheel *wheel;
@@ -63,15 +64,16 @@ void Marble::apply(Bitmap *dest)
   Map marbx(w, h);
   Map marby(w, h);
 
-  Fractal::plasma(&plasma, (Items::turb->var + 1) << 10, current_seed);
-  Fractal::plasma(&marbx, (Items::turb->var + 1) << 10, current_seed);
-  Fractal::plasma(&marby, (Items::turb->var + 1) << 10, current_seed);
+  Fractal::plasma(&plasma, ((int)Items::turb->value() + 1) << 10, current_seed);
+  Fractal::plasma(&marbx, ((int)Items::turb->value() + 1) << 10, current_seed);
+  Fractal::plasma(&marby, ((int)Items::turb->value() + 1) << 10, current_seed);
   Fractal::marble(&plasma, &marble, &marbx, &marby,
-                  (Items::marb->var + 1) << 2, 50, Items::type->value());
+                  ((int)Items::marb->value() + 1) << 2, 50,
+                  Items::type->value());
 
   int color = Items::wheel->getColor();
-  int trans = Items::blend->var * 13.43;
-  int threshold = Items::threshold->var * 13.43;
+  int trans = (int)Items::blend->value() * 13.43;
+  int threshold = (int)Items::threshold->value() * 13.43;
   int (*current_blend)(const int, const int, const int) = &Blend::trans;
 
   switch (Items::mode->value())
@@ -153,30 +155,28 @@ void Marble::init()
   Items::preview = new Widget(Items::dialog, 8, y1, 528, 528, 0, 1, 1, 0);
   y1 += 528 + 24;
 
-  Items::marb = new Widget(Items::dialog, 8, y1, 160, 32,
-                           "Marbleize", images_marbleize_png,
-                           16, 32, (Fl_Callback *)setMarb);
-  Items::marb->align(FL_ALIGN_CENTER | FL_ALIGN_BOTTOM);
-  Items::marb->labelfont(FL_COURIER);
+  Items::marb = new Slider(Items::dialog, 8, y1, 156, 24, "Marbleize ");
+  Items::marb->bounds(0, 9);
+  Items::marb->when(FL_WHEN_RELEASE);
+  Items::marb->callback((Fl_Callback *)setMarb);
 
-  Items::turb = new Widget(Items::dialog, 8 + 160 + 8, y1, 160, 32,
-                           "Turbulence", images_turbulence_png,
-                           16, 32, (Fl_Callback *)setTurb);
-  Items::turb->align(FL_ALIGN_CENTER | FL_ALIGN_BOTTOM);
-  Items::turb->labelfont(FL_COURIER);
+  Items::turb = new Slider(Items::dialog, 8 + 160 + 8, y1, 156, 24,
+                           "Turbulence ");
+  Items::turb->bounds(0, 9);
+  Items::turb->when(FL_WHEN_RELEASE);
+  Items::turb->callback((Fl_Callback *)setTurb);
   y1 += 64;
 
-  Items::blend = new Widget(Items::dialog, 8, y1, 160, 32,
-                            "Blend", images_marble_blend_png,
-                            8, 32, (Fl_Callback *)setBlend);
-  Items::blend->align(FL_ALIGN_CENTER | FL_ALIGN_BOTTOM);
-  Items::blend->labelfont(FL_COURIER);
+  Items::blend = new Slider(Items::dialog, 8, y1, 156, 24, "Blend ");
+  Items::blend->bounds(0, 19);
+  Items::blend->when(FL_WHEN_RELEASE);
+  Items::blend->callback((Fl_Callback *)setBlend);
 
-  Items::threshold = new Widget(Items::dialog, 8 + 160 + 8, y1, 160, 32,
-                                "Threshold", images_marble_blend_png,
-                                8, 32, (Fl_Callback *)setThreshold);
-  Items::threshold->align(FL_ALIGN_CENTER | FL_ALIGN_BOTTOM);
-  Items::threshold->labelfont(FL_COURIER);
+  Items::threshold = new Slider(Items::dialog, 8 + 160 + 8, y1, 156, 24,
+                               "Threshold ");
+  Items::threshold->bounds(0, 19);
+  Items::threshold->when(FL_WHEN_RELEASE);
+  Items::threshold->callback((Fl_Callback *)setThreshold);
   y1 += 64;
 
   Items::type = new Fl_Choice(8, y1, 160, 32, 0);
@@ -252,33 +252,33 @@ void Marble::updateSeed()
 
 void Marble::setMarb()
 {
-  if (Items::marb->var == old_marb_var) { return; }
+  if (Items::marb->value() == old_marb_var) { return; }
 
   update();
-  old_marb_var = Items::marb->var;
+  old_marb_var = Items::marb->value();
 }
 
 void Marble::setTurb()
 {
-  if (Items::turb->var == old_turb_var) { return; }
+  if (Items::turb->value() == old_turb_var) { return; }
 
   update();
-  old_turb_var = Items::turb->var;
+  old_turb_var = Items::turb->value();
 }
 
 void Marble::setBlend()
 {
-  if (Items::blend->var == old_blend_var) { return; }
+  if (Items::blend->value() == old_blend_var) { return; }
 
   update();
-  old_blend_var = Items::blend->var;
+  old_blend_var = Items::blend->value();
 }
 
 void Marble::setThreshold()
 {
-  if (Items::threshold->var == old_threshold_var) { return; }
+  if (Items::threshold->value() == old_threshold_var) { return; }
 
   update();
-  old_threshold_var = Items::threshold->var;
+  old_threshold_var = Items::threshold->value();
 }
 

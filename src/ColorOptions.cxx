@@ -35,6 +35,7 @@ Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301 USA
 #include "Project.H"
 #include "RepeatButton.H"
 #include "Separator.H"
+#include "Slider.H"
 #include "StaticText.H"
 #include "Tool.H"
 #include "View.H"
@@ -85,10 +86,10 @@ ColorOptions::ColorOptions(int x, int y, int w, int h, const char *l)
   trans_input->value(0);
   pos += 32 + 8;
 
-  trans = new Widget(this, 8, pos, 192, 32, "Transparency", 6, 32, 0);
+  trans = new Slider(this, 8, pos, 192, 24, "Blend: ");
+  trans->bounds(0, 31);
   trans->callback(cb_colorTrans, (void *)this);
-
-  pos += 32 + Gui::SPACING;
+  pos += 24 + Gui::SPACING;
 
   new Separator(this, 0, pos, Gui::COLORS_WIDTH, Separator::HORIZONTAL, "");
   pos += 4 + Gui::SPACING;
@@ -178,50 +179,14 @@ void ColorOptions::colorChange()
 void ColorOptions::colorTransInput()
 {
   Project::brush->trans = trans_input->value();
-  trans->var = Project::brush->trans / 7.969;
+  trans->value(Project::brush->trans / 7.969);
   trans->redraw();
-  colorTransDraw(Project::brush->trans);
 }
 
 void ColorOptions::colorTrans()
 {
-  colorTransDraw(trans->var * 8.226);
-}
-
-void ColorOptions::colorTransDraw(int temp_trans)
-{
-  Project::brush->trans = temp_trans;
-
-  trans_input->value(temp_trans);
-  trans_input->redraw();
-
-  for (int y = 0; y < trans->bitmap->h; y++)
-  {
-    for (int x = 0; x < trans->bitmap->w; x++)
-    {
-      const int checker = ((x / 16) & 1) ^ ((y / 16) & 1)
-                          ? 0xff989898 : 0xff686868;
-
-      trans->bitmap->setpixel(x, y, checker);
-    }
-  }
-
-  const int c = Project::brush->color;
-  const float mul = 255.0 / (trans->bitmap->w - 1);
-
-  for (int x = 0; x < trans->bitmap->w; x++)
-  {
-    trans->bitmap->vline(0, x, trans->bitmap->h - 1, c, x * mul);
-  }
-
-  const int stepx = trans->stepx;
-  const int pos = trans->var * stepx;
-
-  trans->bitmap->xorRect(pos + 1, 1, pos + stepx - 2, trans->h() - 2);
-  trans->bitmap->rect(pos, 0, pos + stepx - 1, trans->h() - 1,
-                      makeRgb(0, 0, 0), 0);
-  trans->redraw();
-  Project::tool->redraw(Gui::view);
+  Project::brush->trans = trans->value() * 8.226;
+  trans_input->value(Project::brush->trans);
 }
 
 void ColorOptions::colorBlend()

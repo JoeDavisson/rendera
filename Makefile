@@ -22,6 +22,7 @@ ifeq ($(PLATFORM),linux)
   HOST=
   CXX=g++
   CXXFLAGS= -O3 -Wall -Wunused-parameter -DFLTK_DIR=$(FLTK_DIR) -DRENDERA_STATIC_LINK -DPACKAGE_STRING=\"$(VERSION)\" $(INCLUDE)
+#  CXXFLAGS= -g -O3 -Wall -Wunused-parameter -DFLTK_DIR=$(FLTK_DIR) -DRENDERA_STATIC_LINK -DPACKAGE_STRING=\"$(VERSION)\" $(INCLUDE)
   EXE=rendera
 endif
 
@@ -92,6 +93,7 @@ OBJ= \
   $(SRC_DIR)/InputInt.o \
   $(SRC_DIR)/InputText.o \
   $(SRC_DIR)/Separator.o \
+  $(SRC_DIR)/Slider.o \
   $(SRC_DIR)/StaticText.o \
   $(SRC_DIR)/ToggleButton.o \
   $(SRC_DIR)/Widget.o \

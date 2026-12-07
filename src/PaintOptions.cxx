@@ -30,6 +30,7 @@ Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301 USA
 #include "Project.H"
 #include "Render.H"
 #include "Separator.H"
+#include "Slider.H"
 #include "Stroke.H"
 #include "Widget.H"
 #include "View.H"
@@ -105,19 +106,15 @@ PaintOptions::PaintOptions(int x, int y, int w, int h, const char *l)
   paint_size_value->callback(cb_sizeValue, (void *)this);
   pos += 32 + 8;
 
-  paint_size = new Widget(this, 8, pos, 160, 32,
-                          "Brush Size", images_size_png, 10, 32,
-                          0);
+  paint_size = new Slider(this, 8, pos, 160, 24, "Size ");
+  paint_size->bounds(0, 15);
   paint_size->callback(cb_size, (void *)this);
-  paint_size->colorize(Project::theme_foreground);
-  pos += 32 + 8;
+  pos += 24 + 8;
 
-  paint_shape = new Widget(this, 8, pos, 160, 40,
-                           "Shape Adjust", images_shape_png, 10, 40,
-                           0);
+  paint_shape = new Slider(this, 8, pos, 160, 24, "Shape ");
+  paint_shape->bounds(0, 15);
   paint_shape->callback(cb_shape, (void *)this);
-  paint_shape->colorize(Project::theme_foreground);
-  pos += 40 + Gui::SPACING;
+  pos += 24 + Gui::SPACING;
 
   new Separator(this, 0, pos, Gui::OPTIONS_WIDTH, Separator::HORIZONTAL, "");
   pos += 4 + Gui::SPACING;
@@ -151,72 +148,64 @@ PaintOptions::PaintOptions(int x, int y, int w, int h, const char *l)
   paint_mode->callback(cb_mode, (void *)this);
   pos += 32 + 8;
 
-  paint_coarse_edge = new Widget(this, 8, pos, 160, 32,
-                          "Edge", images_edge_png, 20, 32, 0);
+  paint_coarse_edge = new Slider(this, 8, pos, 160, 24, "Edge ");
+  paint_coarse_edge->bounds(0, 7);
   paint_coarse_edge->callback(cb_coarseEdge, (void *)this);
-  paint_coarse_edge->colorize(Project::theme_foreground);
 
-  paint_fine_edge = new Widget(this, 8, pos, 160, 32,
-                          "Edge", images_edge_png, 20, 32, 0);
+  paint_fine_edge = new Slider(this, 8, pos, 160, 24, "Edge ");
+  paint_fine_edge->bounds(0, 7);
   paint_fine_edge->callback(cb_fineEdge, (void *)this);
-  paint_fine_edge->colorize(Project::theme_foreground);
 
-  paint_blurry_edge = new Widget(this, 8, pos, 160, 32,
-                          "Edge", images_edge_png, 20, 32, 0);
+  paint_blurry_edge = new Slider(this, 8, pos, 160, 24, "Edge ");
+  paint_blurry_edge->bounds(0, 7);
   paint_blurry_edge->callback(cb_blurryEdge, (void *)this);
-  paint_blurry_edge->colorize(Project::theme_foreground);
 
-  paint_watercolor_edge = new Widget(this, 8, pos, 160, 32,
-                          "Edge", images_watercolor_edge_png, 20, 32, 0);
+  paint_watercolor_edge = new Slider(this, 8, pos, 160, 24, "Edge ");
+  paint_watercolor_edge->bounds(0, 7);
+  paint_blurry_edge->bounds(0, 7);
   paint_watercolor_edge->callback(cb_watercolorEdge, (void *)this);
-  paint_watercolor_edge->colorize(Project::theme_foreground);
 
-  paint_chalk_edge = new Widget(this, 8, pos, 160, 32,
-                          "Edge", images_chalk_edge_png, 20, 32, 0);
+  paint_chalk_edge = new Slider(this, 8, pos, 160, 24, "Edge ");
+  paint_chalk_edge->bounds(0, 7);
   paint_chalk_edge->callback(cb_chalkEdge, (void *)this);
-  paint_chalk_edge->colorize(Project::theme_foreground);
 
-  paint_texture_edge = new Widget(this, 8, pos, 160, 32,
-                          "Edge", images_edge_png, 20, 32, 0);
+  paint_texture_edge = new Slider(this, 8, pos, 160, 24, "Edge ");
+  paint_texture_edge->bounds(0, 7);
   paint_texture_edge->callback(cb_textureEdge, (void *)this);
-  paint_texture_edge->colorize(Project::theme_foreground);
 
-  paint_texture_marb = new Widget(this, 8, pos + 40, 160, 32,
-                          "Marbleize", images_marbleize_png, 20, 32, 0);
+  paint_texture_marb = new Slider(this, 8, pos + 32, 160, 24, "Marbleize ");
+  paint_texture_marb->bounds(0, 7);
   paint_texture_marb->callback(cb_textureMarb, (void *)this);
-  paint_texture_marb->colorize(Project::theme_foreground);
 
-  paint_texture_turb = new Widget(this, 8, pos + 80, 160, 32,
-                          "Turbulence", images_turbulence_png, 20, 32, 0);
+  paint_texture_turb = new Slider(this, 8, pos + 64, 160, 24, "Turbulence ");
+  paint_texture_turb->bounds(0, 7);
   paint_texture_turb->callback(cb_textureTurb, (void *)this);
-  paint_texture_turb->colorize(Project::theme_foreground);
 
-  paint_average_edge = new Widget(this, 8, pos, 160, 32,
-                          "Edge", images_edge_png, 20, 32, 0);
+  paint_average_edge = new Slider(this, 8, pos, 160, 24, "Edge ");
+  paint_average_edge->bounds(0, 7);
   paint_average_edge->callback(cb_averageEdge, (void *)this);
-  paint_average_edge->colorize(Project::theme_foreground);
 
   resizable(0);
   end();
 
   mode();
 
-  paint_size->var = 0;
+  paint_size->value(0);
   paint_size->do_callback();
-  paint_coarse_edge->var = 4;
+  paint_coarse_edge->value(4);
   paint_coarse_edge->do_callback();
-  paint_fine_edge->var = 4;
+  paint_fine_edge->value(4);
   paint_fine_edge->do_callback();
-  paint_blurry_edge->var = 4;
+  paint_blurry_edge->value(4);
   paint_blurry_edge->do_callback();
-  paint_watercolor_edge->var = 5;
-  paint_watercolor_edge->var = 5;
+  paint_watercolor_edge->value(5);
+  paint_watercolor_edge->value(5);
   paint_watercolor_edge->do_callback();
-  paint_chalk_edge->var = 4;
+  paint_chalk_edge->value(4);
   paint_chalk_edge->do_callback();
-  paint_texture_edge->var = 4;
+  paint_texture_edge->value(4);
   paint_texture_edge->do_callback();
-  paint_average_edge->var = 4;
+  paint_average_edge->value(4);
   paint_average_edge->do_callback();
 }
 
@@ -279,7 +268,7 @@ void PaintOptions::mode()
 void PaintOptions::changeSize(int new_size)
 {
   Brush *brush = Project::brush;
-  float round = (float)(15 - paint_shape->var) / 15;
+  float round = (float)(15 - paint_shape->value()) / 15;
 
   brush->make(new_size, round);
   const int fltk_color = getFltkColor(FL_BACKGROUND2_COLOR);
@@ -321,7 +310,7 @@ void PaintOptions::changeSize(int new_size)
 
 void PaintOptions::size()
 {
-  int pos = paint_size->var;
+  int pos = paint_size->value();
 
   if (pos > 15) { pos = 15; }
 
@@ -346,47 +335,47 @@ void PaintOptions::stroke()
 
 void PaintOptions::coarseEdge()
 {
-  Project::brush->coarse_edge = paint_coarse_edge->var;
+  Project::brush->coarse_edge = paint_coarse_edge->value();
 }
 
 void PaintOptions::fineEdge()
 {
-  Project::brush->fine_edge = paint_fine_edge->var;
+  Project::brush->fine_edge = paint_fine_edge->value();
 }
 
 void PaintOptions::blurryEdge()
 {
-  Project::brush->blurry_edge = paint_blurry_edge->var;
+  Project::brush->blurry_edge = paint_blurry_edge->value();
 }
 
 void PaintOptions::watercolorEdge()
 {
-  Project::brush->watercolor_edge = paint_watercolor_edge->var;
+  Project::brush->watercolor_edge = paint_watercolor_edge->value();
 }
 
 void PaintOptions::chalkEdge()
 {
-  Project::brush->chalk_edge = paint_chalk_edge->var;
+  Project::brush->chalk_edge = paint_chalk_edge->value();
 }
 
 void PaintOptions::textureEdge()
 {
-  Project::brush->texture_edge = paint_texture_edge->var;
+  Project::brush->texture_edge = paint_texture_edge->value();
 }
 
 void PaintOptions::textureMarb()
 {
-  Project::brush->texture_marb = paint_texture_marb->var;
+  Project::brush->texture_marb = paint_texture_marb->value();
 }
 
 void PaintOptions::textureTurb()
 {
-  Project::brush->texture_turb = paint_texture_turb->var;
+  Project::brush->texture_turb = paint_texture_turb->value();
 }
 
 void PaintOptions::averageEdge()
 {
-  Project::brush->average_edge = paint_average_edge->var;
+  Project::brush->average_edge = paint_average_edge->value();
 }
 
 void PaintOptions::updateBrush()

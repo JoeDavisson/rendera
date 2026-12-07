@@ -90,6 +90,8 @@ InputFloat::InputFloat(Fl_Group *g, int x, int y, int w, int h,
   input.callback((Fl_Callback *)change, this);
   dec.callback((Fl_Callback *)change, this);
   inc.callback((Fl_Callback *)change, this);
+  inc.clear_visible_focus();
+  dec.clear_visible_focus();
   input.maximum_size(13);
   input.textsize(16);
   input.when(FL_WHEN_RELEASE | FL_WHEN_ENTER_KEY);

@@ -77,6 +77,8 @@ InputInt::InputInt(Fl_Group *g, int x, int y, int w, int h,
   input.when(FL_WHEN_RELEASE | FL_WHEN_ENTER_KEY);
   dec.callback((Fl_Callback *)change, this);
   inc.callback((Fl_Callback *)change, this);
+  inc.clear_visible_focus();
+  dec.clear_visible_focus();
   input.maximum_size(5);
   input.textsize(16);
   input.cursor_color(FL_FOREGROUND_COLOR);

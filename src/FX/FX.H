@@ -52,6 +52,7 @@ Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301 USA
 #include "Project.H"
 #include "Quantize.H"
 #include "Separator.H"
+#include "Slider.H"
 #include "Undo.H"
 #include "View.H"
 #include "Widget.H"

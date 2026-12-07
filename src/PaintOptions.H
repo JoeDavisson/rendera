@@ -26,6 +26,7 @@ Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301 USA
 class Fl_Choice;
 class InputInt;
 class Group;
+class Slider;
 class Widget;
 
 class PaintOptions : public Group
@@ -54,21 +55,20 @@ public:
 
 private:
   Widget *paint_brush_preview;
-  Widget *paint_size;
   InputInt *paint_size_value;
+  Slider *paint_size;
+  Slider *paint_shape;
   Widget *paint_stroke;
-  Widget *paint_shape;
-  Widget *paint_coarse_edge;
-  Widget *paint_fine_edge;
-  Widget *paint_blurry_edge;
-  Widget *paint_watercolor_edge;
-  Widget *paint_chalk_edge;
-  Widget *paint_texture_edge;
-  Widget *paint_texture_marb;
-  Widget *paint_texture_turb;
-  Widget *paint_average_edge;
+  Slider *paint_coarse_edge;
+  Slider *paint_fine_edge;
+  Slider *paint_blurry_edge;
+  Slider *paint_watercolor_edge;
+  Slider *paint_chalk_edge;
+  Slider *paint_texture_edge;
+  Slider *paint_texture_marb;
+  Slider *paint_texture_turb;
+  Slider *paint_average_edge;
   Fl_Choice *paint_mode;
-
 };
 
 #endif
