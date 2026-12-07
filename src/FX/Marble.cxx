@@ -47,10 +47,10 @@ namespace
   }
 
   Bitmap *temp_bmp = nullptr;
-  int old_marb_var;
-  int old_turb_var;
-  int old_blend_var;
-  int old_threshold_var;
+  int old_marb_value;
+  int old_turb_value;
+  int old_blend_value;
+  int old_threshold_value;
   unsigned int current_seed = 12345;
 }
 
@@ -252,33 +252,33 @@ void Marble::updateSeed()
 
 void Marble::setMarb()
 {
-  if (Items::marb->value() == old_marb_var) { return; }
+  if (Items::marb->value() == old_marb_value) { return; }
 
   update();
-  old_marb_var = Items::marb->value();
+  old_marb_value = Items::marb->value();
 }
 
 void Marble::setTurb()
 {
-  if (Items::turb->value() == old_turb_var) { return; }
+  if (Items::turb->value() == old_turb_value) { return; }
 
   update();
-  old_turb_var = Items::turb->value();
+  old_turb_value = Items::turb->value();
 }
 
 void Marble::setBlend()
 {
-  if (Items::blend->value() == old_blend_var) { return; }
+  if (Items::blend->value() == old_blend_value) { return; }
 
   update();
-  old_blend_var = Items::blend->value();
+  old_blend_value = Items::blend->value();
 }
 
 void Marble::setThreshold()
 {
-  if (Items::threshold->value() == old_threshold_var) { return; }
+  if (Items::threshold->value() == old_threshold_value) { return; }
 
   update();
-  old_threshold_var = Items::threshold->value();
+  old_threshold_value = Items::threshold->value();
 }
 
