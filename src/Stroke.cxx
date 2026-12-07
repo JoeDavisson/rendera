@@ -48,8 +48,6 @@ Stroke::Stroke()
   y1 = 0;
   x2 = 0;
   y2 = 0;
-  origin = false;
-  constrain = false;
   blitx = 0;
   blity = 0;
   blitw = 0;
@@ -77,7 +75,7 @@ Stroke::~Stroke()
 
 bool Stroke::originEnabled()
 {
-  if (origin || Fl::get_key(FL_Alt_L) || Fl::get_key(FL_Alt_R))
+  if (Fl::get_key(FL_Alt_L) || Fl::get_key(FL_Alt_R))
   {
     return true;
   }
@@ -89,7 +87,7 @@ bool Stroke::originEnabled()
 
 bool Stroke::constrainEnabled()
 {
-  if (constrain || Fl::get_key(FL_Shift_L) || Fl::get_key(FL_Shift_R))
+  if (Fl::get_key(FL_Shift_L) || Fl::get_key(FL_Shift_R))
   {
     return true; 
   }

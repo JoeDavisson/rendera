@@ -37,8 +37,6 @@ public:
   void change(int);
   void change();
   void cloneEnable();
-  void constrainEnable();
-  void originEnable();
   int getTool();
 
 private:

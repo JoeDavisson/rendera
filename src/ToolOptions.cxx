@@ -53,12 +53,6 @@ namespace
 
   void cb_cloneEnable(Fl_Widget *, void *data)
   { ToolOptions *temp = (ToolOptions *)data; temp->cloneEnable(); }
-
-  void cb_constrainEnable(Fl_Widget *, void *data)
-  { ToolOptions *temp = (ToolOptions *)data; temp->constrainEnable(); }
-
-  void cb_originEnable(Fl_Widget *, void *data)
-  { ToolOptions *temp = (ToolOptions *)data; temp->originEnable(); }
 }
 
 ToolOptions::ToolOptions(int x, int y, int w, int h, const char *l)
@@ -81,21 +75,6 @@ ToolOptions::ToolOptions(int x, int y, int w, int h, const char *l)
                            images_clone_png, 0);
   clone->callback(cb_cloneEnable, (void *)this);
   clone->colorize(Project::theme_foreground);
-
-  pos += 48 + 8;
-
-  origin = new ToggleButton(this, 8, pos, 48, 48,
-                            "Start From Center (Alt)", images_origin_png, 0);
-  origin->callback(cb_originEnable, (void *)this);
-  origin->colorize(Project::theme_foreground);
-
-  pos += 48 + 8;
-
-  constrain = new ToggleButton(this, 8, pos, 48, 48,
-                              "Lock Proportions (Shift)",
-                              images_constrain_png, 0);
-  constrain->callback(cb_constrainEnable, (void *)this);
-  constrain->colorize(Project::theme_foreground);
 
   resizable(0);
   end();
@@ -185,16 +164,6 @@ void ToolOptions::change()
 void ToolOptions::cloneEnable()
 {
   Clone::active = clone->var;
-}
-
-void ToolOptions::originEnable()
-{
-  Project::stroke->origin = origin->var;
-}
-
-void ToolOptions::constrainEnable()
-{
-  Project::stroke->constrain = constrain->var;
 }
 
 int ToolOptions::getTool()
