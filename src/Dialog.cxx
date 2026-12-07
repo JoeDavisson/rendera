@@ -85,12 +85,14 @@ namespace Keys
 
     Items::dialog = new DialogWindow(528, 0, "Keyboard Commands");
 
-    Items::keys = new Fl_Multiline_Output(8, y1, 512, 364, ""); 
+    Items::keys = new Fl_Multiline_Output(8, y1, 512, 416, ""); 
     Items::keys->textsize(18);
     Items::keys->clear_visible_focus();
     Items::keys->value(
       "pan: cursor keys\n"
-      "zoom: [+], [-], or [1]\n"
+      "zoom: [+], [-], [1], or [2]\n"
+      "start from center: hold [alt]\n"
+      "constrain proportions: hold [shift]\n"
       "undo: [ctrl-z]\n"
       "redo: [ctrl-shift-z] or [ctrl-y]\n"
       "input field buttons: hold [shift] to adjust value by 10\n"
@@ -105,7 +107,7 @@ namespace Keys
       "toggle fullscren: [f11] or [alt+enter]\n"
     );
 
-    y1 += 364 + 8;
+    y1 += Items::keys->h() + 8;
     Items::dialog->addOkButton(&Items::ok, &y1);
     Items::ok->callback((Fl_Callback *)close);
 
