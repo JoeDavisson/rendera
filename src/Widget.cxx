@@ -178,8 +178,6 @@ int Widget::handle(int event)
 
       Gui::widgetTimerReset();
 
-      Fl::focus(0);
-
       if (stepx <= 0 || stepy <= 0) { return 0; }
 
       x1 = (Fl::event_x() - x()) / stepx;
@@ -198,8 +196,8 @@ int Widget::handle(int event)
       y1 *= stepy;
 
       if (event == FL_RELEASE) { released = true; }
-      do_callback();
 
+      do_callback();
       redraw();
       return 1;
   }
