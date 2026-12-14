@@ -58,6 +58,8 @@ Stroke::Stroke()
   lasty = 0;
   oldx = 0;
   oldy = 0;
+  last_origin = false;
+  last_constrain = false;
 }
 
 Stroke::~Stroke()
@@ -75,26 +77,30 @@ Stroke::~Stroke()
 
 bool Stroke::originEnabled()
 {
-  if (Fl::get_key(FL_Alt_L) || Fl::get_key(FL_Alt_R))
+  const bool origin = (Fl::get_key(FL_Alt_L) || Fl::get_key(FL_Alt_R)) ?
+                       true : false;
+
+  if (origin != last_origin)
   {
-    return true;
+    Project::map->clear(0);
   }
-    else
-  {
-    return false;
-  }
+
+  last_origin = origin;
+  return origin;
 }
 
 bool Stroke::constrainEnabled()
 {
-  if (Fl::get_key(FL_Shift_L) || Fl::get_key(FL_Shift_R))
+  const bool constrain = (Fl::get_key(FL_Shift_L) || Fl::get_key(FL_Shift_R)) ?
+                          true : false;
+
+  if (constrain != last_constrain)
   {
-    return true; 
+    Project::map->clear(0);
   }
-    else
-  {
-    return false;
-  }
+
+  last_constrain = constrain;
+  return constrain;
 }
 
 // keeps dimensions equal, for drawing circles/squares

@@ -51,6 +51,7 @@ public:
   int *edge_x = nullptr;
   int *edge_y = nullptr;
   int poly_count;
+  bool last_origin, last_constrain;
 
   Stroke();
   ~Stroke();
