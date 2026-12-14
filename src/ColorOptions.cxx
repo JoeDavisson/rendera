@@ -65,7 +65,7 @@ ColorOptions::ColorOptions(int x, int y, int w, int h, const char *l)
 {
   int pos = Group::title_height + Gui::SPACING;
 
-  wheel = new Wheel(this->x() + 8, this->y() + pos, 192, 192, "");
+  wheel = new Wheel(this->x() + 8, this->y() + pos, 192, "");
   wheel->callback(cb_colorChange, (void *)this);
 
   pos += 192 + 8;

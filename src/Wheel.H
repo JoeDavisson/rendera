@@ -21,15 +21,17 @@ Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301 USA
 #ifndef WHEEL_H
 #define WHEEL_H
 
+#include "Bitmap.H"
 #include "Group.H"
 
+class Bitmap;
 class Group;
 class Widget;
 
 class Wheel : public Group
 {
 public:
-  Wheel(int, int, int, int, const char *);
+  Wheel(int, int, int, const char *);
   ~Wheel();
 
   void changeHue();
@@ -38,12 +40,16 @@ public:
   int getColor();
   void setColor(const int);
   void update(const int);
+  void init();
 
 private:
   Widget *hue;
   Widget *satval;
 
   int color;
+  int size, size2, size4;
+  int grip_size;
+  Bitmap *bmp_hue = nullptr;
 };
 
 #endif

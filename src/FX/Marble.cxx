@@ -207,7 +207,7 @@ void Marble::init()
   Items::mode->value(0);
   Items::mode->callback((Fl_Callback *)update);
 
-  Items::wheel = new Wheel(344, 544, 192, 192, ""); 
+  Items::wheel = new Wheel(344, 544, 192, ""); 
   Items::wheel->callback((Fl_Callback *)update);
   y1 = 8 + 528 + 8 + 192 + 8;
 

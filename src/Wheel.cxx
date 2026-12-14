@@ -38,15 +38,22 @@ namespace
   { Wheel *temp = (Wheel *)data; temp->changeHue(); }
 }
 
-Wheel::Wheel(int x, int y, int w, int h, const char *l)
-: Group(x, y, w, h, l)                     
+Wheel::Wheel(int x, int y, int w, const char *l)
+: Group(x, y, w, w, l)                     
 {
+  size = w;
+  size2 = w / 2;
+  size4 = w / 4;
+  grip_size = size * 0.05;
+
   // satval overlaps the hue color wheel
-  hue = new Widget(this, 0, 0, 192, 192, 0, 1, 1, 0);
+  hue = new Widget(this, 0, 0, size, size, 0, 1, 1, 0);
   hue->callback(cb_change_hue, (void *)this);
 
-  satval = new Widget(this, 48, 48, 96, 96, 0, 1, 1, 0);
+  satval = new Widget(this, size4, size4, size2, size2, 0, 1, 1, 0);
   satval->callback(cb_change_with_cb, (void *)this);
+
+  init();
 
   resizable(0);
   end();
@@ -59,15 +66,14 @@ Wheel::~Wheel()
 void Wheel::changeHue()
 {
   int pos = hue->var;
-  int mx = pos % 192;
-  int my = pos / 192; 
-  
-  int dist = 68;
-  int inner = dist + 6;
+  int mx = pos % size;
+  int my = pos / size; 
+  int inner = size2 * 0.8;
 
-  const int md = ((mx - 96) * (mx - 96) + (my - 96) * (my - 96));
+  const int md = std::sqrt((mx - size2) * (mx - size2) +
+                           (my - size2) * (my - size2));
 
-  if (md < ((inner - 4) * (inner - 4)))
+  if (md < inner - 4)
   {
     hue->redraw();
     satval->redraw();
@@ -82,102 +88,73 @@ void Wheel::changeHue()
 void Wheel::change()
 { 
   int pos = hue->var;
-  int mx = pos % 192;
-  int my = pos / 192; 
-  
-  int dist = 68;
-  int inner = dist + 6;
-  int outer = dist + 25;
-  int center = inner + (outer - inner) / 2;
-
-  float mouse_angle = atan2f(my - 96, mx - 96);
+  int mx = pos % size;
+  int my = pos / size; 
+  int center = size2 * 0.8 + (size2 * 0.95 - size2 * 0.8) / 2;
+  float mouse_angle = atan2f(my - size2, mx - size2);
   int h = ((int)(mouse_angle * 244.46) + 1536) % 1536;
-  int s = (satval->var % 96) * 2.69;
-  int v = (satval->var / 96) * 2.69;
-
+  int s = (satval->var % size2) * (255.01 / size2);
+  int v = (satval->var / size2) * (255.01 / size2);
   int r, g, b;
 
   Blend::hsvToRgb(h, s, v, &r, &g, &b);
   color = makeRgb(r, g, b);
 
   // hue circle
-  const int fltk_color = getFltkColor(FL_BACKGROUND_COLOR);
-  const int clear_color = Blend::trans(fltk_color, makeRgb(0, 0, 0), 192);
-  hue->bitmap->clear(clear_color);
+  bmp_hue->blit(hue->bitmap, 0, 0, 0, 0, bmp_hue->w, bmp_hue->h);
 
-  for (int i = 1; i < 1536; i++)
-  {
-    Blend::hsvToRgb(i, 255, 255, &r, &g, &b);
-
-    float angle = ((M_PI * 2) / 1536) * i;
-    int x1 = 96 + outer * std::cos(angle);
-    int y1 = 96 + outer * std::sin(angle);
-    int x2 = 96 + inner * std::cos(angle);
-    int y2 = 96 + inner * std::sin(angle);
-    hue->bitmap->line(x1, y1, x2, y2, makeRgb(0, 0, 0), 252);
-    hue->bitmap->line(x1 + 1, y1, x2 + 1, y2, makeRgb(0, 0, 0), 252);
-  }
-
-  for (int i = 1; i < 1536; i++)
-  {
-    Blend::hsvToRgb(i, 255, 255, &r, &g, &b);
-
-    float angle = ((M_PI * 2) / 1536) * i;
-    int x1 = 96 + (outer - 1) * std::cos(angle);
-    int y1 = 96 + (outer - 1) * std::sin(angle);
-    int x2 = 96 + (inner + 1) * std::cos(angle);
-    int y2 = 96 + (inner + 1) * std::sin(angle);
-
-    hue->bitmap->line(x1, y1, x2, y2, makeRgb(0, 0, 0), 248);
-    hue->bitmap->line(x1 + 1, y1, x2 + 1, y2, makeRgb(0, 0, 0), 248);
-  }
-
- for (int i = 1; i < 1536; i++)
-  {
-    Blend::hsvToRgb(i, 255, 255, &r, &g, &b);
-
-    float angle = ((M_PI * 2) / 1536) * i;
-    int x1 = 96 + (outer - 3) * std::cos(angle);
-    int y1 = 96 + (outer - 3) * std::sin(angle);
-    int x2 = 96 + (inner + 3) * std::cos(angle);
-    int y2 = 96 + (inner + 3) * std::sin(angle);
-
-    hue->bitmap->line(x1, y1, x2, y2, makeRgb(r, g, b), 0);
-    hue->bitmap->line(x1 + 1, y1, x2 + 1, y2, makeRgb(r, g, b), 0);
-  }
-
-  const int x1 = 96 + center * std::cos(mouse_angle);
-  const int y1 = 96 + center * std::sin(mouse_angle);
+  const int x1 = size2 + center * std::cos(mouse_angle);
+  const int y1 = size2 + center * std::sin(mouse_angle);
 
   Blend::hsvToRgb(h, 255, 255, &r, &g, &b);
-  hue->bitmap->rect(x1 - 10, y1 - 10, x1 + 10, y1 + 10, makeRgb(0, 0, 0), 192);
-  hue->bitmap->rect(x1 - 9, y1 - 9, x1 + 9, y1 + 9, makeRgb(0, 0, 0), 96);
-  hue->bitmap->xorRect(x1 - 8, y1 - 8, x1 + 8, y1 + 8);
-  hue->bitmap->rectfill(x1 - 7, y1 - 7, x1 + 7, y1 + 7, makeRgb(r, g, b), 0);
+
+  hue->bitmap->rect(x1 - grip_size, y1 - grip_size,
+                    x1 + grip_size, y1 + grip_size,
+                    makeRgb(0, 0, 0), 192);
+
+  hue->bitmap->rect(x1 - (grip_size - 1), y1 - (grip_size - 1),
+                    x1 + (grip_size - 1), y1 + (grip_size - 1),
+                    makeRgb(0, 0, 0), 96);
+
+  hue->bitmap->xorRect(x1 - (grip_size - 2), y1 - (grip_size - 2),
+                       x1 + (grip_size - 2), y1 + (grip_size - 2));
+
+  hue->bitmap->rectfill(x1 - (grip_size - 3), y1 - (grip_size - 3),
+                        x1 + (grip_size - 3), y1 + (grip_size - 3),
+                        makeRgb(r, g, b), 0);
 
   // saturation/value
-  hue->bitmap->rect(48 - 1, 48 - 1, 48 + 95 + 1, 48 + 95 + 1, makeRgb(0, 0, 0), 192);
+  hue->bitmap->rect(size4 - 1, size4 - 1, size4 + size2, size4 + size2,
+                    makeRgb(0, 0, 0), 192);
 
-  for (int y = 0; y < 96; y++)
+  for (int y = 0; y < size2; y++)
   {
-    for (int x = 0; x < 96; x++)
+    for (int x = 0; x < size2; x++)
     {
-      Blend::hsvToRgb(h, x * 2.69, y * 2.69, &r, &g, &b);
+      Blend::hsvToRgb(h, x * (255.01 / size2),
+                      y * (255.01 / size2), &r, &g, &b);
       satval->bitmap->setpixelSolid(x, y, makeRgb(r, g, b), 0);
     }
   }
 
-  int x = (satval->var % 96);
-  int y = (satval->var / 96);
+  int x = (satval->var % size2);
+  int y = (satval->var / size2);
 
-  if (x < 9) { x = 9; }
-  if (y < 9) { y = 9; }
-  if (x > 86) { x = 86; }
-  if (y > 86) { y = 86; }
+  if (x < grip_size - 1) { x = grip_size - 1; }
+  if (y < grip_size - 1) { y = grip_size - 1; }
+  if (x > size2 - grip_size) { x = size2 - grip_size; }
+  if (y > size2 - grip_size) { y = size2 - grip_size; }
 
-  satval->bitmap->rect(x - 10, y - 10, x + 10, y + 10, makeRgb(0, 0, 0), 192);
-  satval->bitmap->rect(x - 9, y - 9, x + 9, y + 9, makeRgb(0, 0, 0), 96);
-  satval->bitmap->xorRect(x - 8, y - 8, x + 8, y + 8);
+  satval->bitmap->rect(x - grip_size, y - grip_size,
+                       x + grip_size, y + grip_size,
+                       makeRgb(0, 0, 0), 192);
+
+  satval->bitmap->rect(x - (grip_size - 1), y - (grip_size - 1),
+                       x + (grip_size - 1), y + (grip_size - 1),
+                       makeRgb(0, 0, 0), 96);
+
+  satval->bitmap->xorRect(x - (grip_size - 2), y - (grip_size - 2),
+                          x + (grip_size - 2), y + (grip_size - 2));
 
   hue->redraw();
   satval->redraw();
@@ -212,12 +189,53 @@ void Wheel::update(const int c)
   Blend::rgbToHsv(r, g, b, &h, &s, &v);
 
   float angle = ((M_PI * 2) / 1536) * h;
-  int mx = 96 + 88 * std::cos(angle);
-  int my = 96 + 88 * std::sin(angle);
+  int mx = size2 + size2 * 0.875 * std::cos(angle);
+  int my = size2 + size2 * 0.875 * std::sin(angle);
 
   color = c;
-  hue->var = mx + 192 * my;
-  satval->var = (int)(s / 2.68) + 96 * (int)(v / 2.68);
+  hue->var = mx + size * my;
+  satval->var = (int)(s / (255.01 / size2)) +
+                 size2 * (int)(v / (255.01 / size2));
   change();
 }
+
+void Wheel::init()
+{
+  bmp_hue = new Bitmap(size, size);
+  const int fltk_color = getFltkColor(FL_BACKGROUND_COLOR);
+  const int clear_color = Blend::trans(fltk_color, makeRgb(0, 0, 0), 192);
+  bmp_hue->clear(clear_color);
+
+  const int cx = size2;
+  const int cy = size2;
+  int r, g, b;
+
+  for (int y = 0; y < size; y++)
+  {
+    for (int x = 0; x < size; x++)
+    {
+      const int dx = x - cx;
+      const int dy = y - cy;
+      int dist = std::sqrt(dx * dx + dy * dy);
+
+      float angle = atan2f(y - size2, x - size2);
+      int h = ((int)(angle * 244.46) + 1536) % 1536;
+
+      Blend::hsvToRgb(h, 255, 255, &r, &g, &b);
+
+      if (dist > size2 * 0.8 - 1 && dist < size2 * 0.95 + 1)
+      {
+        if (dist < size2 * 0.8 || dist > size2 * 0.95)
+        {
+          bmp_hue->setpixel(x, y, makeRgb(0, 0, 0));
+        }
+          else
+        {
+          bmp_hue->setpixel(x, y, makeRgb(r, g, b));
+        }
+      }
+    }
+  }
+}
+
 
