@@ -91,10 +91,10 @@ void Wheel::change()
   int mx = pos % size;
   int my = pos / size; 
   int center = size2 * 0.8 + (size2 * 0.95 - size2 * 0.8) / 2;
-  float mouse_angle = atan2f(my - size2, mx - size2);
+  double mouse_angle = std::atan2(my - size2, mx - size2);
   int h = ((int)(mouse_angle * 244.46) + 1536) % 1536;
-  int s = (satval->var % size2) * (255.01 / size2);
-  int v = (satval->var / size2) * (255.01 / size2);
+  int s = (satval->var % size2) * (255.0 / (size2 - 1));
+  int v = (satval->var / size2) * (255.0 / (size2 - 1));
   int r, g, b;
 
   Blend::hsvToRgb(h, s, v, &r, &g, &b);
@@ -131,8 +131,8 @@ void Wheel::change()
   {
     for (int x = 0; x < size2; x++)
     {
-      Blend::hsvToRgb(h, x * (255.01 / size2),
-                      y * (255.01 / size2), &r, &g, &b);
+      Blend::hsvToRgb(h, std::round(((double)x / size2) * 255),
+                      std::round(((double)y / size2) * 255), &r, &g, &b);
       satval->bitmap->setpixelSolid(x, y, makeRgb(r, g, b), 0);
     }
   }
@@ -188,14 +188,14 @@ void Wheel::update(const int c)
 
   Blend::rgbToHsv(r, g, b, &h, &s, &v);
 
-  float angle = ((M_PI * 2) / 1536) * h;
+  double angle = ((M_PI * 2) / 1536) * h;
   int mx = size2 + size2 * 0.875 * std::cos(angle);
   int my = size2 + size2 * 0.875 * std::sin(angle);
 
   color = c;
   hue->var = mx + size * my;
-  satval->var = (int)(s / (255.01 / size2)) +
-                 size2 * (int)(v / (255.01 / size2));
+  satval->var = (int)(s / (255.0 / (size2 - 1))) +
+                (int)(v / (255.0 / (size2 - 1))) * size2;
   change();
 }
 
@@ -218,7 +218,7 @@ void Wheel::init()
       const int dy = y - cy;
       int dist = std::sqrt(dx * dx + dy * dy);
 
-      float angle = atan2f(y - size2, x - size2);
+      double angle = atan2f(y - size2, x - size2);
       int h = ((int)(angle * 244.46) + 1536) % 1536;
 
       Blend::hsvToRgb(h, 255, 255, &r, &g, &b);
