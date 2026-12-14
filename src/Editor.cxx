@@ -791,12 +791,14 @@ void Editor::init()
                                  Items::index->x(), Items::index->y(),
                                  Items::index->w(), Items::index->h(), "");
   Items::index_text->align(FL_ALIGN_LEFT | FL_ALIGN_INSIDE);
+  Items::index->end();
 
   Items::info = new Group(x1, y1, Items::dialog->w() - Items::index->w(),
                     STATUS_HEIGHT, "");
   Items::info_text = new Fl_Box(FL_NO_BOX, Items::info->x(), Items::info->y(),
                                 Items::info->w(), Items::info->h(), "");
   Items::info_text->align(FL_ALIGN_LEFT | FL_ALIGN_INSIDE);
+  Items::info->end();
 
   Items::dialog->set_non_modal();
   Items::dialog->end(); 
