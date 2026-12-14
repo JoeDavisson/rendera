@@ -155,29 +155,29 @@ void Marble::init()
   Items::preview = new Widget(Items::dialog, 8, y1, 528, 528, 0, 1, 1, 0);
   y1 += 528 + 24;
 
-  Items::marb = new Slider(Items::dialog, 8, y1, 156, 24, "Marbleize ");
+  Items::marb = new Slider(Items::dialog, 8, y1, 184, 24, "Marbleize ");
   Items::marb->bounds(0, 9);
   Items::marb->when(FL_WHEN_RELEASE);
   Items::marb->callback((Fl_Callback *)setMarb);
 
-  Items::turb = new Slider(Items::dialog, 8 + 160 + 8, y1, 156, 24,
+  Items::turb = new Slider(Items::dialog, 8 + 184 + 16, y1, 184, 24,
                            "Turbulence ");
   Items::turb->bounds(0, 9);
   Items::turb->when(FL_WHEN_RELEASE);
   Items::turb->callback((Fl_Callback *)setTurb);
-  y1 += 64;
+  y1 += 36;
 
-  Items::blend = new Slider(Items::dialog, 8, y1, 156, 24, "Blend ");
+  Items::blend = new Slider(Items::dialog, 8, y1, 184, 24, "Blend ");
   Items::blend->bounds(0, 19);
   Items::blend->when(FL_WHEN_RELEASE);
   Items::blend->callback((Fl_Callback *)setBlend);
 
-  Items::threshold = new Slider(Items::dialog, 8 + 160 + 8, y1, 156, 24,
+  Items::threshold = new Slider(Items::dialog, 8 + 184 + 16, y1, 184, 24,
                                "Threshold ");
   Items::threshold->bounds(0, 19);
   Items::threshold->when(FL_WHEN_RELEASE);
   Items::threshold->callback((Fl_Callback *)setThreshold);
-  y1 += 64;
+  y1 += 36;
 
   Items::type = new Fl_Choice(8, y1, 160, 32, 0);
   Items::type->labelsize(16);
@@ -195,7 +195,7 @@ void Marble::init()
   Items::type->value(0);
   Items::type->callback((Fl_Callback *)update);
 
-  Items::mode = new Fl_Choice(8 + 160 + 8, y1, 160, 32, 0);
+  Items::mode = new Fl_Choice(8 + 184 + 16, y1, 160, 32, 0);
   Items::mode->labelsize(16);
   Items::mode->textsize(16);
   Items::mode->tooltip("Blending Mode");
@@ -207,9 +207,9 @@ void Marble::init()
   Items::mode->value(0);
   Items::mode->callback((Fl_Callback *)update);
 
-  Items::wheel = new Wheel(344, 544, 192, ""); 
+  Items::wheel = new Wheel(408, 544, 128, ""); 
   Items::wheel->callback((Fl_Callback *)update);
-  y1 = 8 + 528 + 8 + 192 + 8;
+  y1 = 8 + 528 + 8 + 128 + 8;
 
   Items::apply_to_image = new Fl_Button(8, y1 + 12, 156, 40, "Apply To Image");
   Items::apply_to_image->labelsize(16);
