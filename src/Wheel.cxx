@@ -218,7 +218,7 @@ void Wheel::init()
       const int dy = y - cy;
       int dist = std::sqrt(dx * dx + dy * dy);
 
-      double angle = atan2f(y - size2, x - size2);
+      double angle = std::atan2(y - size2, x - size2);
       int h = ((int)(angle * 244.46) + 1536) % 1536;
 
       Blend::hsvToRgb(h, 255, 255, &r, &g, &b);
