@@ -107,7 +107,7 @@ KDtree::node_type *KDtree::build(node_type *root,
 void KDtree::nearest(node_type *root, node_type *test_node,
                      node_type **best_node, int *best_distance, const int axis)
 {
-  if (root == 0) { return; }
+  if (root == nullptr) { return; }
 
   const int d = distance(root, test_node);
   const int dx = root->x[axis] - test_node->x[axis];
