@@ -43,7 +43,8 @@ int KDtree::distance(const node_type *a, const node_type *b)
 
 void KDtree::swapNodes(node_type *a, node_type *b)
 {
-  std::swap(*a, *b);
+  std::swap(a->x, b->x);
+  std::swap(a->index, b->index);
 }
 
 KDtree::node_type *KDtree::median(node_type *left, node_type *right,
