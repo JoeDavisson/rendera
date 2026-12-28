@@ -267,13 +267,15 @@ void Palette::fillTable()
 
     for (int b = b_min; b <= b_max; b++)
     {
+      test_node.x[2] = b;
+
       for (int g = g_min; g <= g_max; g++)
       {
+        test_node.x[1] = g;
+
         for (int r = r_min; r <= r_max; r++)
         {
           test_node.x[0] = r;
-          test_node.x[1] = g;
-          test_node.x[2] = b;
 
           found = nullptr;
           KDtree::nearest(root, &test_node, &found, &best_dist, 0);
