@@ -193,14 +193,6 @@ void Dither::apply(Bitmap *bmp, const int dither_mode,
       eg = old_g - new_g;
       eb = old_b - new_b;
 
-      double lum = (0.299 * old_r + 0.587 * old_g + 0.114 * old_b) / 65535;
-      double weight = 1.0 - (std::abs(0.5 - lum) * 2);
-
-      if (weight < 0.1) { weight = 0.1; }
-
-      er *= weight;
-      eb *= weight;
-
       for (int j = 0; j < mh; j++)
       {
         for (int i = 0; i < mw; i++)
